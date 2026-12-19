@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gravium</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #ffffff;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      transform: translateY(-6vh);
+    }
+
+    .logo {
+      font-size: 3.1rem;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      color: #09090b;
+      margin-bottom: 30px;
+      user-select: none;
+    }
+
+    .logo span {
+      color: #10b981;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 9999px;
+      padding: 6px 8px 6px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box:hover {
+      border-color: #d1d5db;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    .search-box:focus-within {
+      border-color: #111827;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-icon {
+      width: 20px;
+      height: 20px;
+      color: #9ca3af;
+      flex-shrink: 0;
+      margin-right: 12px;
+    }
+
+    input[type="search"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 1.05rem;
+      color: #111827;
+      padding: 10px 0;
+      min-width: 0;
+    }
+
+    input[type="search"]::placeholder {
+      color: #9ca3af;
+    }
+
+    input[type="search"]::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 9999px;
+      background-color: #111827;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    button:hover {
+      background-color: #27272a;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 480px) {
+      .logo {
+        font-size: 2.4rem;
+      }
+      button {
+        padding: 0 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrapper">
+    <h1 class="logo">Gravium<span>.</span></h1>
+
+    <form id="search-form" class="search-box" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        id="query"
+        type="search"
+        placeholder="Hledat..."
+        autocomplete="off"
+        autofocus
+        required
+      />
+      <button type="submit">Hledat</button>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById("search-form");
+    const input = document.getElementById("query");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      if (!query) return;
+
+      window.location.href = `https://www.ecosia.org/search?q=${encodeURIComponent(query)}`;
+    });
+  </script>
+</body>
+</html>
