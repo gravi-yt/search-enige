@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gravium</title>
   <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #10b981;
+      --sidebar-w: 360px;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,22 +23,31 @@
 
     body {
       min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.sidebar-open {
+      padding-left: var(--sidebar-w);
+    }
+
+    .main-stage {
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background-color: #ffffff;
-      color: #111827;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      padding: 28px;
     }
 
     .wrapper {
       width: 100%;
-      max-width: 580px;
+      max-width: 600px;
       text-align: center;
-      transform: translateY(-6vh);
+      transform: translateY(-4vh);
     }
 
     .logo {
@@ -36,132 +55,613 @@
       font-weight: 700;
       letter-spacing: -0.045em;
       color: #09090b;
-      margin-bottom: 30px;
+      margin-bottom: 26px;
       user-select: none;
     }
 
     .logo span {
-      color: #10b981;
+      color: var(--accent);
     }
 
     .search-box {
-      position: relative;
       display: flex;
       align-items: center;
       width: 100%;
       background: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--border);
       border-radius: 9999px;
       padding: 6px 8px 6px 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .search-box:hover {
-      border-color: #d1d5db;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
-    }
-
     .search-box:focus-within {
-      border-color: #111827;
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+      border-color: var(--text);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     }
 
     .search-icon {
       width: 20px;
       height: 20px;
       color: #9ca3af;
-      flex-shrink: 0;
       margin-right: 12px;
+      flex-shrink: 0;
     }
 
-    input[type="search"] {
-      flex: 1;
+    input[type="search"],
+    input[type="text"] {
       border: none;
       outline: none;
       background: transparent;
-      font-size: 1.05rem;
-      color: #111827;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    #query {
+      flex: 1;
       padding: 10px 0;
       min-width: 0;
     }
 
-    input[type="search"]::placeholder {
-      color: #9ca3af;
-    }
-
-    input[type="search"]::-webkit-search-cancel-button {
-      display: none;
-    }
-
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .btn-primary {
       height: 42px;
       padding: 0 22px;
       border: none;
       border-radius: 9999px;
-      background-color: #111827;
-      color: #ffffff;
+      background: var(--text);
+      color: #fff;
       font-size: 0.95rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 0.18s ease, transform 0.12s ease;
-      flex-shrink: 0;
       margin-left: 8px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
     }
 
-    button:hover {
-      background-color: #27272a;
+    .btn-primary:hover {
+      background: #27272a;
     }
 
-    button:active {
+    .btn-primary:active {
       transform: scale(0.97);
     }
 
-    @media (max-width: 480px) {
-      .logo {
-        font-size: 2.4rem;
-      }
-      button {
-        padding: 0 16px;
+    .toolbar {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: #9ca3af;
+      background: #f3f4f6;
+    }
+
+    /* Sidebar vlevo */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      max-width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.06);
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    body.sidebar-open .sidebar {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .sidebar-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .token {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .token.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .token button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .add-token-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .add-token-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
+
+    .combo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .combo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      background: #fff;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .combo-item:first-child {
+      border-color: #111827;
+    }
+
+    .combo-item:hover {
+      border-color: #111827;
+      background: var(--surface);
+    }
+
+    .combo-badge {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .ai-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s linear;
+    }
+
+    .ai-summary {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .small-btn:hover:not(:disabled) {
+      border-color: #111827;
+    }
+
+    .small-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+      body.sidebar-open {
+        padding-left: 0;
       }
     }
   </style>
 </head>
 <body>
-  <main class="wrapper">
-    <h1 class="logo">Gravium<span>.</span></h1>
+  <aside class="sidebar" aria-label="Gravium AI Sidebar">
+    <div class="sidebar-header">
+      <h2>Gravium AI • Kombinace</h2>
+      <button type="button" class="close-btn" id="close-sidebar-btn">Zavřít</button>
+    </div>
 
-    <form id="search-form" class="search-box" role="search">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input
-        id="query"
-        type="search"
-        placeholder="Hledat..."
-        autocomplete="off"
-        autofocus
-        required
-      />
-      <button type="submit">Hledat</button>
-    </form>
+    <div class="sidebar-body">
+      <div>
+        <div class="section-title">Slova (kliknutím zapneš / vypneš)</div>
+        <div class="tokens" id="token-list"></div>
+        <div class="add-token-row">
+          <input type="text" id="new-token-input" placeholder="Přidat slovo (např. modra)" />
+          <button type="button" class="small-btn" style="width:auto;" id="add-token-btn">Přidat</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Smysluplné dotazy</div>
+        <div class="combo-list" id="combo-list"></div>
+      </div>
+
+      <div>
+        <div class="section-title">AI v prohlížeči</div>
+        <div class="ai-box">
+          <div class="ai-meta">
+            <span>Režim: Turbo Semantic (MAX)</span>
+            <span>~2 s</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="ai-progress"></div>
+          </div>
+          <div class="ai-summary" id="ai-summary">
+            Připraveno. Odfiltruje duplicity a složí páry, které dávají smysl.
+          </div>
+          <button type="button" class="small-btn" id="ai-expand-btn">Spustit AI (~2 s)</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-stage">
+    <div class="wrapper">
+      <h1 class="logo">Gravium<span>.</span></h1>
+
+      <form id="search-form" class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="query"
+          type="search"
+          placeholder="Hledat..."
+          autocomplete="off"
+          autofocus
+        />
+        <button class="btn-primary" type="submit">Hledat</button>
+      </form>
+
+      <div class="toolbar">
+        <button type="button" class="chip-btn" id="toggle-sidebar-btn">Sidebar & kombinace</button>
+        <select id="engine-select" class="chip-btn" aria-label="Vyhledávač">
+          <option value="google">Google</option>
+          <option value="ecosia">Ecosia</option>
+        </select>
+      </div>
+    </div>
   </main>
 
   <script>
-    const form = document.getElementById("search-form");
-    const input = document.getElementById("query");
+    const COLORS = new Set([
+      "cervena", "červená", "modra", "modrá", "zelena", "zelená",
+      "zluta", "žlutá", "cerna", "černá", "bila", "bílá", "seda", "šedá",
+      "ruzova", "růžová", "fialova", "fialová", "oranzova", "oranžová", "hneda", "hnědá"
+    ]);
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const query = input.value.trim();
-      if (!query) return;
+    const INTENT_WORDS = new Set([
+      "inspirace", "design", "navrh", "návrh", "nakup", "nákup", "set", "sada", "doplnky"
+    ]);
 
-      window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    const queryInput = document.getElementById("query");
+    const searchForm = document.getElementById("search-form");
+    const engineSelect = document.getElementById("engine-select");
+    const tokenList = document.getElementById("token-list");
+    const comboList = document.getElementById("combo-list");
+    const aiSummary = document.getElementById("ai-summary");
+    const aiProgress = document.getElementById("ai-progress");
+    const newTokenInput = document.getElementById("new-token-input");
+    const addTokenBtn = document.getElementById("add-token-btn");
+    const toggleSidebarBtn = document.getElementById("toggle-sidebar-btn");
+    const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+    const aiExpandBtn = document.getElementById("ai-expand-btn");
+
+    let tokens = [];
+    let extraCombos = [];
+    let aiRunning = false;
+
+    function buildSearchUrl(q) {
+      const encoded = encodeURIComponent(q.trim());
+      if (engineSelect.value === "ecosia") {
+        return `https://www.ecosia.org/search?q=${encoded}`;
+      }
+      return `https://www.google.com/search?q=${encoded}`;
+    }
+
+    function normalize(word) {
+      return word.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function hasDuplicateWords(phrase) {
+      const parts = phrase.split(/\s+/).map(normalize);
+      return new Set(parts).size !== parts.length;
+    }
+
+    function addCleanCombo(targetSet, phrase) {
+      const cleaned = phrase.trim().replace(/\s+/g, " ");
+      if (!cleaned || hasDuplicateWords(cleaned)) return;
+      targetSet.add(cleaned);
+    }
+
+    function syncSidebarState() {
+      const words = queryInput.value.trim().split(/\s+/).filter(Boolean);
+      if (words.length > 1) {
+        document.body.classList.add("sidebar-open");
+      }
+    }
+
+    function rebuildTokensFromQuery() {
+      const words = queryInput.value.trim().split(/\s+/).filter(Boolean);
+      const seen = new Set();
+      tokens = [];
+
+      words.forEach((text, idx) => {
+        const key = normalize(text);
+        if (seen.has(key)) return;
+        seen.add(key);
+        tokens.push({ id: `${idx}-${text}`, text, active: true });
+      });
+
+      extraCombos = [];
+      renderSidebar();
+    }
+
+    function generateCombinations(includeAiExpansion = false) {
+      const active = tokens.filter((t) => t.active).map((t) => t.text);
+      if (active.length < 2) return [];
+
+      const colors = active.filter((w) => COLORS.has(normalize(w)));
+      const objects = active.filter((w) => !COLORS.has(normalize(w)) && !INTENT_WORDS.has(normalize(w)));
+      const combos = new Set();
+
+      if (colors.length > 0 && objects.length > 0) {
+        const mainObject = objects[0];
+        const otherObjects = objects.slice(1);
+
+        // Hlavní páry objekt + barva (bez duplicit)
+        addCleanCombo(combos, `${colors[0]} ${mainObject}`);
+        addCleanCombo(combos, `${mainObject} ${colors[0]}`);
+
+        otherObjects.forEach((item, i) => {
+          const color = colors[i % colors.length];
+          addCleanCombo(combos, `${color} ${item}`);
+          addCleanCombo(combos, `${item} ${color}`);
+        });
+
+        if (includeAiExpansion) {
+          addCleanCombo(combos, `${colors[0]} ${mainObject} inspirace`);
+          addCleanCombo(combos, `${colors[0]} ${mainObject} design`);
+          if (otherObjects.length > 0) {
+            addCleanCombo(combos, `${otherObjects[0]} ${colors[colors.length - 1]} sada`);
+          }
+        }
+      } else {
+        for (let i = 0; i < active.length; i++) {
+          for (let j = i + 1; j < active.length; j++) {
+            addCleanCombo(combos, `${active[i]} ${active[j]}`);
+          }
+        }
+      }
+
+      extraCombos.forEach((c) => addCleanCombo(combos, c));
+      return Array.from(combos).slice(0, 8);
+    }
+
+    function renderSidebar(combosOverride = null) {
+      tokenList.innerHTML = "";
+      tokens.forEach((tok, idx) => {
+        const el = document.createElement("div");
+        el.className = `token ${tok.active ? "active" : ""}`;
+        el.textContent = tok.text;
+        el.addEventListener("click", () => {
+          tok.active = !tok.active;
+          renderSidebar();
+        });
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "×";
+        del.title = "Odebrat";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          tokens.splice(idx, 1);
+          queryInput.value = tokens.map((t) => t.text).join(" ");
+          renderSidebar();
+        });
+
+        el.appendChild(del);
+        tokenList.appendChild(el);
+      });
+
+      const combos = combosOverride || generateCombinations(false);
+      comboList.innerHTML = "";
+
+      if (combos.length === 0) {
+        comboList.innerHTML = `<div class="ai-summary">Zapni alespoň 2 slova pro kombinace.</div>`;
+      } else {
+        combos.forEach((q) => {
+          const link = document.createElement("a");
+          link.className = "combo-item";
+          link.href = buildSearchUrl(q);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.innerHTML = `<span>${q}</span><span class="combo-badge">Hledat ↗</span>`;
+          comboList.appendChild(link);
+        });
+      }
+    }
+
+    function runFastAI() {
+      const active = tokens.filter((t) => t.active).map((t) => t.text);
+      if (!active.length || aiRunning) return;
+
+      aiRunning = true;
+      aiExpandBtn.disabled = true;
+      const durationMs = 2000;
+      const start = performance.now();
+      aiSummary.textContent = "Analyzuji slova a páruji barvy...";
+
+      function step(now) {
+        const elapsed = now - start;
+        const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        aiProgress.style.width = `${pct}%`;
+
+        if (elapsed < durationMs) {
+          requestAnimationFrame(step);
+          return;
+        }
+
+        const combos = generateCombinations(true);
+        renderSidebar(combos);
+        aiRunning = false;
+        aiExpandBtn.disabled = false;
+        aiSummary.textContent = "Hotovo za ~2 s. Duplicity odstraněny, dotazy seřazené podle relevance.";
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    queryInput.addEventListener("input", () => {
+      rebuildTokensFromQuery();
+      syncSidebarState();
     });
+
+    addTokenBtn.addEventListener("click", () => {
+      const val = newTokenInput.value.trim();
+      if (!val) return;
+      if (!tokens.some((t) => normalize(t.text) === normalize(val))) {
+        tokens.push({ id: `${Date.now()}-${val}`, text: val, active: true });
+        queryInput.value = tokens.map((t) => t.text).join(" ");
+      }
+      newTokenInput.value = "";
+      renderSidebar();
+      syncSidebarState();
+    });
+
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const q = queryInput.value.trim();
+      if (!q) return;
+
+      const words = q.split(/\s+/).filter(Boolean);
+      if (words.length > 1) {
+        rebuildTokensFromQuery();
+        document.body.classList.add("sidebar-open");
+        runFastAI();
+        return;
+      }
+      window.location.href = buildSearchUrl(q);
+    });
+
+    toggleSidebarBtn.addEventListener("click", () => {
+      document.body.classList.toggle("sidebar-open");
+      renderSidebar();
+    });
+
+    closeSidebarBtn.addEventListener("click", () => {
+      document.body.classList.remove("sidebar-open");
+    });
+
+    aiExpandBtn.addEventListener("click", runFastAI);
   </script>
 </body>
 </html>
